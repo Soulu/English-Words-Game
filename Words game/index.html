@@ -89,7 +89,9 @@
     }
 
     [data-theme="night"] .theme-btn,
-    [data-theme="night"] .answer-btn {
+    [data-theme="night"] .answer-btn,
+    [data-theme="night"] .level-btn,
+    [data-theme="night"] .round-btn {
       background: rgba(255, 255, 255, 0.05);
       border-color: rgba(255, 255, 255, 0.1);
     }
@@ -103,6 +105,10 @@
 
     [data-theme="night"] .saved-set-chip {
       background: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="night"] .correct-overlay {
+      background: rgba(22, 33, 62, 0.95);
     }
 
     body {
@@ -205,13 +211,62 @@
     .theme-dot[data-color="sunset"] { background: linear-gradient(135deg, #e17055, #fab1a0); }
     .theme-dot[data-color="night"] { background: linear-gradient(135deg, #1a1a2e, #e94560); }
 
+    /* Settings row */
+    .settings-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .setting-group {
+      flex: 1;
+    }
+
+    .setting-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .level-buttons, .round-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .level-btn, .round-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border: 2px solid #e8ecf0;
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .level-btn:hover, .round-btn:hover {
+      border-color: var(--primary-light);
+    }
+
+    .level-btn.selected, .round-btn.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #ede9ff 0%, #e4e0ff 100%);
+      color: var(--primary);
+    }
+
     /* Setup Screen */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
-      max-height: 200px;
+      margin-bottom: 12px;
+      max-height: 160px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -238,7 +293,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
       font-family: inherit;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: var(--text);
       display: flex;
@@ -258,16 +313,16 @@
     }
 
     .theme-btn .emoji {
-      font-size: 1.4rem;
+      font-size: 1.2rem;
     }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 12px 0;
+      margin: 10px 0;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .divider::before,
@@ -280,12 +335,12 @@
 
     .custom-input {
       width: 100%;
-      min-height: 80px;
-      padding: 12px;
+      min-height: 60px;
+      padding: 10px;
       border: 2px solid #dfe6e9;
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       resize: vertical;
       transition: border-color 0.2s;
     }
@@ -302,16 +357,16 @@
     .save-set-row {
       display: flex;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .save-name {
       flex: 1;
-      padding: 10px 12px;
+      padding: 8px 10px;
       border: 2px solid #dfe6e9;
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .save-name:focus {
@@ -320,13 +375,13 @@
     }
 
     .btn-save {
-      padding: 10px 16px;
+      padding: 8px 14px;
       background: var(--primary-light);
       color: white;
       border: none;
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.2s;
@@ -337,11 +392,11 @@
     }
 
     .saved-sets {
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .saved-sets-title {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       margin-bottom: 6px;
     }
@@ -349,16 +404,16 @@
     .saved-set-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .saved-set-chip {
-      padding: 8px 14px;
+      padding: 6px 12px;
       background: #f0f4ff;
       border: 2px solid transparent;
       border-radius: 100px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -389,7 +444,7 @@
     .btn-start {
       width: 100%;
       padding: 14px;
-      margin-top: 16px;
+      margin-top: 12px;
       background: linear-gradient(135deg, var(--primary) 0%, #5f4dd0 100%);
       color: white;
       border: none;
@@ -636,6 +691,86 @@
       color: var(--error);
     }
 
+    /* Correct answer overlay */
+    .correct-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .correct-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .correct-overlay-content {
+      text-align: center;
+      animation: overlay-pop 0.3s ease;
+    }
+
+    @keyframes overlay-pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .correct-overlay-label {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .correct-overlay-word {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--success);
+      margin-bottom: 8px;
+    }
+
+    .correct-overlay-translation {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .correct-overlay-btn {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--primary) 0%, #5f4dd0 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .correct-overlay-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .correct-overlay .speak-btn {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+    }
+
+    .correct-overlay .speak-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
     /* Result Screen */
     .result-score {
       text-align: center;
@@ -800,6 +935,24 @@
           <div class="theme-dot" data-color="sunset" title="Закат"></div>
           <div class="theme-dot" data-color="night" title="Ночная"></div>
         </div>
+
+        <div class="settings-row">
+          <div class="setting-group">
+            <div class="setting-label">Уровень</div>
+            <div class="level-buttons">
+              <button class="level-btn selected" data-level="easy">Easy</button>
+              <button class="level-btn" data-level="hard">Hard</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Вопросов</div>
+            <div class="round-buttons">
+              <button class="round-btn" data-round="8">8</button>
+              <button class="round-btn selected" data-round="12">12</button>
+              <button class="round-btn" data-round="18">18</button>
+            </div>
+          </div>
+        </div>
         
         <div class="theme-grid" id="theme-grid"></div>
         
@@ -833,7 +986,7 @@
         </div>
         
         <div class="quiz-header">
-          <span class="question-counter" id="question-counter">1 / 20</span>
+          <span class="question-counter" id="question-counter">1 / 12</span>
           <span class="score-display">
             <span id="score-display">0 очков</span>
             <span class="streak-indicator">
@@ -887,12 +1040,25 @@
       </div>
     </div>
   </div>
+
+  <!-- Correct answer overlay -->
+  <div class="correct-overlay" id="correct-overlay">
+    <div class="correct-overlay-content">
+      <div class="correct-overlay-label">Правильный ответ:</div>
+      <button class="speak-btn" id="overlay-speak-btn">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <div class="correct-overlay-word" id="overlay-word">word</div>
+      <div class="correct-overlay-translation" id="overlay-translation">перевод</div>
+      <button class="correct-overlay-btn" id="overlay-continue">Продолжить</button>
+    </div>
+  </div>
   
   <div class="confetti-container" id="confetti-container"></div>
 
   <script>
-    // Preset themes (12 themes for 3rd year English learners)
-    const THEMES = {
+    // EASY level themes (basic vocabulary)
+    const THEMES_EASY = {
       animals: {
         name: 'Животные',
         emoji: '🐱',
@@ -968,7 +1134,6 @@
           { en: 'board', ru: 'доска' }, { en: 'homework', ru: 'домашка' }, { en: 'lesson', ru: 'урок' },
           { en: 'test', ru: 'тест' }, { en: 'break', ru: 'перемена' }, { en: 'bag', ru: 'рюкзак' },
           { en: 'ruler', ru: 'линейка' }, { en: 'eraser', ru: 'ластик' }, { en: 'map', ru: 'карта' },
-          { en: 'globe', ru: 'глобус' }, { en: 'lunch', ru: 'обед' },
         ]
       },
       weather: {
@@ -977,11 +1142,10 @@
         words: [
           { en: 'sun', ru: 'солнце' }, { en: 'rain', ru: 'дождь' }, { en: 'snow', ru: 'снег' },
           { en: 'wind', ru: 'ветер' }, { en: 'cloud', ru: 'облако' }, { en: 'storm', ru: 'шторм' },
-          { en: 'fog', ru: 'туман' }, { en: 'rainbow', ru: 'радуга' }, { en: 'thunder', ru: 'гром' },
-          { en: 'hot', ru: 'жарко' }, { en: 'cold', ru: 'холодно' }, { en: 'warm', ru: 'тепло' },
-          { en: 'sunny', ru: 'солнечно' }, { en: 'rainy', ru: 'дождливо' }, { en: 'cloudy', ru: 'облачно' },
-          { en: 'windy', ru: 'ветрено' }, { en: 'snowy', ru: 'снежно' }, { en: 'weather', ru: 'погода' },
-          { en: 'sky', ru: 'небо' }, { en: 'temperature', ru: 'температура' },
+          { en: 'rainbow', ru: 'радуга' }, { en: 'hot', ru: 'жарко' }, { en: 'cold', ru: 'холодно' },
+          { en: 'warm', ru: 'тепло' }, { en: 'sunny', ru: 'солнечно' }, { en: 'rainy', ru: 'дождливо' },
+          { en: 'cloudy', ru: 'облачно' }, { en: 'windy', ru: 'ветрено' }, { en: 'snowy', ru: 'снежно' },
+          { en: 'sky', ru: 'небо' },
         ]
       },
       clothes: {
@@ -993,8 +1157,7 @@
           { en: 'sweater', ru: 'свитер' }, { en: 'jeans', ru: 'джинсы' }, { en: 'shorts', ru: 'шорты' },
           { en: 'shoes', ru: 'туфли' }, { en: 'boots', ru: 'ботинки' }, { en: 'sneakers', ru: 'кроссовки' },
           { en: 'socks', ru: 'носки' }, { en: 'hat', ru: 'шапка' }, { en: 'cap', ru: 'кепка' },
-          { en: 'scarf', ru: 'шарф' }, { en: 'gloves', ru: 'перчатки' }, { en: 'belt', ru: 'ремень' },
-          { en: 'tie', ru: 'галстук' }, { en: 'T-shirt', ru: 'футболка' },
+          { en: 'scarf', ru: 'шарф' }, { en: 'gloves', ru: 'перчатки' }, { en: 'T-shirt', ru: 'футболка' },
         ]
       },
       body: {
@@ -1004,10 +1167,9 @@
           { en: 'head', ru: 'голова' }, { en: 'face', ru: 'лицо' }, { en: 'eye', ru: 'глаз' },
           { en: 'ear', ru: 'ухо' }, { en: 'nose', ru: 'нос' }, { en: 'mouth', ru: 'рот' },
           { en: 'tooth', ru: 'зуб' }, { en: 'hair', ru: 'волосы' }, { en: 'neck', ru: 'шея' },
-          { en: 'shoulder', ru: 'плечо' }, { en: 'arm', ru: 'рука' }, { en: 'hand', ru: 'кисть' },
-          { en: 'finger', ru: 'палец' }, { en: 'leg', ru: 'нога' }, { en: 'knee', ru: 'колено' },
-          { en: 'foot', ru: 'ступня' }, { en: 'back', ru: 'спина' }, { en: 'stomach', ru: 'живот' },
-          { en: 'heart', ru: 'сердце' }, { en: 'skin', ru: 'кожа' },
+          { en: 'arm', ru: 'рука' }, { en: 'hand', ru: 'кисть' }, { en: 'finger', ru: 'палец' },
+          { en: 'leg', ru: 'нога' }, { en: 'foot', ru: 'ступня' }, { en: 'back', ru: 'спина' },
+          { en: 'heart', ru: 'сердце' },
         ]
       },
       nature: {
@@ -1016,11 +1178,10 @@
         words: [
           { en: 'tree', ru: 'дерево' }, { en: 'flower', ru: 'цветок' }, { en: 'grass', ru: 'трава' },
           { en: 'forest', ru: 'лес' }, { en: 'river', ru: 'река' }, { en: 'lake', ru: 'озеро' },
-          { en: 'sea', ru: 'море' }, { en: 'ocean', ru: 'океан' }, { en: 'mountain', ru: 'гора' },
-          { en: 'hill', ru: 'холм' }, { en: 'beach', ru: 'пляж' }, { en: 'island', ru: 'остров' },
-          { en: 'leaf', ru: 'лист' }, { en: 'stone', ru: 'камень' }, { en: 'sand', ru: 'песок' },
-          { en: 'moon', ru: 'луна' }, { en: 'star', ru: 'звезда' }, { en: 'earth', ru: 'земля' },
-          { en: 'field', ru: 'поле' }, { en: 'garden', ru: 'сад' },
+          { en: 'sea', ru: 'море' }, { en: 'mountain', ru: 'гора' }, { en: 'beach', ru: 'пляж' },
+          { en: 'island', ru: 'остров' }, { en: 'leaf', ru: 'лист' }, { en: 'stone', ru: 'камень' },
+          { en: 'sand', ru: 'песок' }, { en: 'moon', ru: 'луна' }, { en: 'star', ru: 'звезда' },
+          { en: 'garden', ru: 'сад' },
         ]
       },
       transport: {
@@ -1029,11 +1190,9 @@
         words: [
           { en: 'car', ru: 'машина' }, { en: 'bus', ru: 'автобус' }, { en: 'train', ru: 'поезд' },
           { en: 'plane', ru: 'самолёт' }, { en: 'ship', ru: 'корабль' }, { en: 'boat', ru: 'лодка' },
-          { en: 'bicycle', ru: 'велосипед' }, { en: 'motorcycle', ru: 'мотоцикл' }, { en: 'taxi', ru: 'такси' },
-          { en: 'truck', ru: 'грузовик' }, { en: 'helicopter', ru: 'вертолёт' }, { en: 'subway', ru: 'метро' },
-          { en: 'tram', ru: 'трамвай' }, { en: 'scooter', ru: 'самокат' }, { en: 'wheel', ru: 'колесо' },
-          { en: 'road', ru: 'дорога' }, { en: 'street', ru: 'улица' }, { en: 'bridge', ru: 'мост' },
-          { en: 'ticket', ru: 'билет' }, { en: 'driver', ru: 'водитель' },
+          { en: 'bicycle', ru: 'велосипед' }, { en: 'taxi', ru: 'такси' }, { en: 'truck', ru: 'грузовик' },
+          { en: 'helicopter', ru: 'вертолёт' }, { en: 'subway', ru: 'метро' }, { en: 'road', ru: 'дорога' },
+          { en: 'street', ru: 'улица' }, { en: 'bridge', ru: 'мост' }, { en: 'ticket', ru: 'билет' },
         ]
       },
       verbs: {
@@ -1044,9 +1203,360 @@
           { en: 'swim', ru: 'плавать' }, { en: 'fly', ru: 'летать' }, { en: 'read', ru: 'читать' },
           { en: 'write', ru: 'писать' }, { en: 'draw', ru: 'рисовать' }, { en: 'sing', ru: 'петь' },
           { en: 'dance', ru: 'танцевать' }, { en: 'play', ru: 'играть' }, { en: 'eat', ru: 'есть' },
-          { en: 'drink', ru: 'пить' }, { en: 'sleep', ru: 'спать' }, { en: 'wake up', ru: 'просыпаться' },
-          { en: 'open', ru: 'открывать' }, { en: 'close', ru: 'закрывать' }, { en: 'give', ru: 'давать' },
-          { en: 'take', ru: 'брать' }, { en: 'help', ru: 'помогать' },
+          { en: 'drink', ru: 'пить' }, { en: 'sleep', ru: 'спать' }, { en: 'open', ru: 'открывать' },
+          { en: 'close', ru: 'закрывать' }, { en: 'give', ru: 'давать' }, { en: 'help', ru: 'помогать' },
+        ]
+      }
+    };
+
+    // HARD level themes (Go Getter 3 vocabulary)
+    const THEMES_HARD = {
+      places_in_town: {
+        name: 'Places in town',
+        emoji: '🏙️',
+        words: [
+          { en: 'bank', ru: 'банк' },
+          { en: 'café', ru: 'кафе' },
+          { en: 'cinema', ru: 'кинотеатр' },
+          { en: 'hospital', ru: 'больница' },
+          { en: 'hotel', ru: 'отель' },
+          { en: 'museum', ru: 'музей' },
+          { en: 'park', ru: 'парк' },
+          { en: 'restaurant', ru: 'ресторан' },
+          { en: 'stadium', ru: 'стадион' },
+          { en: 'theatre', ru: 'театр' },
+        ]
+      },
+      means_of_transport: {
+        name: 'Means of transport',
+        emoji: '🚗',
+        words: [
+          { en: 'bike', ru: 'велосипед' },
+          { en: 'boat', ru: 'лодка' },
+          { en: 'bus', ru: 'автобус' },
+          { en: 'car', ru: 'автомобиль (машина)' },
+          { en: 'motorbike', ru: 'мотоцикл' },
+          { en: 'plane', ru: 'самолёт' },
+          { en: 'taxi', ru: 'такси' },
+          { en: 'train', ru: 'поезд' },
+          { en: 'tram', ru: 'трамвай' },
+          { en: 'underground', ru: 'метро' },
+        ]
+      },
+      jobs: {
+        name: 'Jobs',
+        emoji: '👷',
+        words: [
+          { en: 'artist', ru: 'художник' },
+          { en: 'builder', ru: 'строитель' },
+          { en: 'bus driver', ru: 'водитель автобуса' },
+          { en: 'chef', ru: 'шеф-повар' },
+          { en: 'doctor', ru: 'врач' },
+          { en: 'farmer', ru: 'фермер' },
+          { en: 'footballer', ru: 'футболист' },
+          { en: 'nurse', ru: 'медсестра/медбрат' },
+          { en: 'office worker', ru: 'офисный работник' },
+          { en: 'pilot', ru: 'пилот' },
+          { en: 'police officer', ru: 'полицейский' },
+          { en: 'shop assistant', ru: 'продавец' },
+          { en: 'singer', ru: 'певец/певица' },
+          { en: 'teacher', ru: 'учитель' },
+          { en: 'vet', ru: 'ветеринар' },
+        ]
+      },
+      school_subjects: {
+        name: 'School subjects',
+        emoji: '📖',
+        words: [
+          { en: 'Art', ru: 'рисование (ИЗО)' },
+          { en: 'Computer studies', ru: 'информатика' },
+          { en: 'English', ru: 'английский язык' },
+          { en: 'Geography', ru: 'география' },
+          { en: 'History', ru: 'история' },
+          { en: 'Maths', ru: 'математика' },
+          { en: 'Music', ru: 'музыка' },
+          { en: 'P.E.', ru: 'физкультура' },
+          { en: 'Science', ru: 'естественные науки' },
+        ]
+      },
+      places_in_school: {
+        name: 'Places in a school',
+        emoji: '🏫',
+        words: [
+          { en: 'canteen', ru: 'столовая' },
+          { en: 'classroom', ru: 'класс' },
+          { en: 'computer room', ru: 'компьютерный класс' },
+          { en: 'gym', ru: 'спортзал' },
+          { en: 'hall', ru: 'актовый зал' },
+          { en: 'library', ru: 'библиотека' },
+          { en: 'playground', ru: 'школьная площадка' },
+          { en: 'staff room', ru: 'учительская' },
+        ]
+      },
+      adjectives_prepositions: {
+        name: 'Adjectives with prepositions',
+        emoji: '🔗',
+        words: [
+          { en: 'bad at', ru: 'плохо (неумел) в чём-то' },
+          { en: 'good at', ru: 'хорошо (умел) в чём-то' },
+          { en: 'excited about', ru: 'взволнован, рад чему-то' },
+          { en: 'worried about', ru: 'обеспокоен чем-то' },
+          { en: 'interested in', ru: 'интересующийся чем-то' },
+          { en: 'scared of', ru: 'боящийся чего-то' },
+        ]
+      },
+      adjectives: {
+        name: 'Adjectives',
+        emoji: '😊',
+        words: [
+          { en: 'angry', ru: 'сердитый' },
+          { en: 'bored', ru: 'скучающий' },
+          { en: 'friendly', ru: 'дружелюбный' },
+          { en: 'funny', ru: 'смешной' },
+          { en: 'happy', ru: 'счастливый' },
+          { en: 'helpful', ru: 'отзывчивый' },
+          { en: 'intelligent', ru: 'умный' },
+          { en: 'kind', ru: 'добрый' },
+          { en: 'sad', ru: 'грустный' },
+          { en: 'tired', ru: 'уставший' },
+        ]
+      },
+      food_and_drink: {
+        name: 'Food and drink',
+        emoji: '🍎',
+        words: [
+          { en: 'apple', ru: 'яблоко' },
+          { en: 'biscuit', ru: 'печенье' },
+          { en: 'bread', ru: 'хлеб' },
+          { en: 'butter', ru: 'масло' },
+          { en: 'carrot', ru: 'морковь' },
+          { en: 'cereal', ru: 'хлопья (злаки)' },
+          { en: 'chocolate', ru: 'шоколад' },
+          { en: 'cucumber', ru: 'огурец' },
+          { en: 'egg', ru: 'яйцо' },
+          { en: 'flour', ru: 'мука' },
+          { en: 'juice', ru: 'сок' },
+          { en: 'orange', ru: 'апельсин' },
+          { en: 'rice', ru: 'рис' },
+          { en: 'strawberry', ru: 'клубника' },
+          { en: 'sugar', ru: 'сахар' },
+          { en: 'tuna', ru: 'тунец' },
+          { en: 'water', ru: 'вода' },
+          { en: 'yoghurt', ru: 'йогурт' },
+        ]
+      },
+      containers: {
+        name: 'Containers',
+        emoji: '📦',
+        words: [
+          { en: 'a bar of chocolate', ru: 'плитка шоколада' },
+          { en: 'a bottle of water', ru: 'бутылка воды' },
+          { en: 'a can of tuna', ru: 'жестяная банка тунца' },
+          { en: 'a jar of jam', ru: 'банка варенья' },
+          { en: 'a litre of milk', ru: 'литр молока' },
+          { en: 'a mug of tea', ru: 'кружка чая' },
+          { en: 'a packet of biscuits', ru: 'пакет печенья' },
+          { en: 'a piece of cake', ru: 'кусок пирога' },
+          { en: 'a slice of bread', ru: 'ломтик хлеба' },
+          { en: 'a tin of fruit', ru: 'консервная банка фруктов' },
+        ]
+      },
+      household_chores: {
+        name: 'Household chores',
+        emoji: '🧹',
+        words: [
+          { en: 'clear the table', ru: 'убрать со стола' },
+          { en: 'empty the dishwasher', ru: 'опустошить посудомоечную машину' },
+          { en: 'feed the dog', ru: 'покормить собаку' },
+          { en: 'hang out the washing', ru: 'развесить бельё' },
+          { en: 'iron your T-shirt', ru: 'погладить футболку' },
+          { en: 'load the dishwasher', ru: 'загрузить посудомоечную машину' },
+          { en: 'load the washing machine', ru: 'загрузить стиральную машину' },
+          { en: 'make your bed', ru: 'заправить кровать' },
+          { en: 'put away your clothes', ru: 'убрать одежду' },
+          { en: 'set the table', ru: 'накрыть на стол' },
+          { en: 'take out the rubbish', ru: 'вынести мусор' },
+          { en: 'vacuum your room', ru: 'пропылесосить комнату' },
+          { en: 'water the plants', ru: 'полить растения' },
+        ]
+      },
+      personality_adjectives: {
+        name: 'Personality adjectives',
+        emoji: '🎭',
+        words: [
+          { en: 'bossy', ru: 'властный' },
+          { en: 'easy-going', ru: 'спокойный (уживчивый)' },
+          { en: 'loud', ru: 'шумный' },
+          { en: 'messy', ru: 'неаккуратный' },
+          { en: 'organised', ru: 'организованный' },
+          { en: 'patient', ru: 'терпеливый' },
+          { en: 'quiet', ru: 'тихий' },
+          { en: 'tidy', ru: 'аккуратный' },
+        ]
+      },
+      shopping_vocabulary: {
+        name: 'Shopping vocabulary',
+        emoji: '🛒',
+        words: [
+          { en: 'cashier', ru: 'кассир' },
+          { en: 'shopping bag', ru: 'сумка для покупок' },
+          { en: 'shopping basket', ru: 'корзина' },
+          { en: 'shopping list', ru: 'список покупок' },
+          { en: 'shopping trolley', ru: 'тележка' },
+          { en: 'special offer', ru: 'специальное предложение' },
+          { en: 'carry the shopping', ru: 'нести покупки' },
+          { en: 'check the price', ru: 'проверить цену' },
+          { en: 'get a receipt', ru: 'получить чек' },
+          { en: 'get your change', ru: 'получить сдачу' },
+          { en: 'pay by card', ru: 'платить картой' },
+          { en: 'pay for the shopping', ru: 'оплачивать покупки' },
+          { en: 'pay in cash', ru: 'платить наличными' },
+          { en: 'stand in a queue', ru: 'стоять в очереди' },
+        ]
+      },
+      shops: {
+        name: 'Shops',
+        emoji: '🏪',
+        words: [
+          { en: "baker's", ru: 'булочная' },
+          { en: 'bookshop', ru: 'книжный магазин' },
+          { en: "chemist's", ru: 'аптека' },
+          { en: 'clothes shop', ru: 'магазин одежды' },
+          { en: 'department store', ru: 'универмаг' },
+          { en: "greengrocer's", ru: 'овощной (фруктовый) магазин' },
+          { en: "newsagent's", ru: 'газетный киоск' },
+          { en: 'shoe shop', ru: 'обувной магазин' },
+          { en: 'sports shop', ru: 'спортивный магазин' },
+        ]
+      },
+      going_on_holiday: {
+        name: 'Going on holiday',
+        emoji: '🏖️',
+        words: [
+          { en: 'explore an area', ru: 'исследовать местность' },
+          { en: 'go camping', ru: 'ходить в поход с палатками' },
+          { en: 'go cycling', ru: 'кататься на велосипеде' },
+          { en: 'go hiking', ru: 'ходить в пеший поход' },
+          { en: 'go on a boat trip', ru: 'отправиться на прогулку на лодке' },
+          { en: 'go on a day trip', ru: 'совершить однодневную поездку' },
+          { en: 'go on a guided tour', ru: 'пойти на экскурсию с гидом' },
+          { en: 'go snorkelling', ru: 'заняться снорклингом' },
+          { en: 'go to the beach', ru: 'пойти на пляж' },
+          { en: 'try the local food', ru: 'попробовать местную еду' },
+        ]
+      },
+      phrases_with_get: {
+        name: 'Phrases with get',
+        emoji: '🔄',
+        words: [
+          { en: 'get bored', ru: 'заскучать' },
+          { en: 'get cold', ru: 'замёрзнуть' },
+          { en: 'get dark', ru: 'темнеть' },
+          { en: 'get lost', ru: 'потеряться' },
+          { en: 'get tired', ru: 'устать' },
+        ]
+      },
+      useful_things: {
+        name: 'Useful things',
+        emoji: '🔌',
+        words: [
+          { en: 'blender', ru: 'блендер' },
+          { en: 'DVD player', ru: 'DVD-плеер' },
+          { en: 'electric toothbrush', ru: 'электрическая зубная щётка' },
+          { en: 'games console', ru: 'игровая консоль' },
+          { en: 'hairdryer', ru: 'фен' },
+          { en: 'microwave oven', ru: 'микроволновая печь' },
+          { en: 'remote control', ru: 'пульт дистанционного управления' },
+          { en: 'smart TV', ru: 'смарт-телевизор' },
+          { en: 'toaster', ru: 'тостер' },
+          { en: 'USB stick', ru: 'флешка' },
+        ]
+      },
+      using_technology: {
+        name: 'Using technology',
+        emoji: '⚡',
+        words: [
+          { en: 'plug in', ru: 'подключить в розетку' },
+          { en: 'unplug', ru: 'отключить от розетки' },
+          { en: 'turn on', ru: 'включить' },
+          { en: 'turn off', ru: 'выключить' },
+        ]
+      },
+      smartphones: {
+        name: 'Smartphones',
+        emoji: '📱',
+        words: [
+          { en: 'app', ru: 'приложение' },
+          { en: 'battery', ru: 'батарея' },
+          { en: 'portable charger', ru: 'портативный зарядник' },
+          { en: 'ringtone', ru: 'мелодия звонка' },
+          { en: 'touch screen', ru: 'сенсорный экран' },
+          { en: 'Wi-Fi', ru: 'беспроводная сеть' },
+        ]
+      },
+      health_problems: {
+        name: 'Health problems',
+        emoji: '🤒',
+        words: [
+          { en: 'a blocked nose', ru: 'заложенный нос' },
+          { en: 'a cold', ru: 'простуда' },
+          { en: 'a cough', ru: 'кашель' },
+          { en: 'earache', ru: 'ушная боль' },
+          { en: 'a headache', ru: 'головная боль' },
+          { en: 'a runny nose', ru: 'насморк' },
+          { en: 'a sore throat', ru: 'боль в горле' },
+          { en: 'a stomachache', ru: 'боль в животе' },
+          { en: 'a temperature', ru: 'повышенная температура' },
+          { en: 'toothache', ru: 'зубная боль' },
+          { en: 'cough', ru: 'кашлять' },
+          { en: 'sneeze', ru: 'чихать' },
+        ]
+      },
+      injuries: {
+        name: 'Injuries',
+        emoji: '🩹',
+        words: [
+          { en: 'broken leg', ru: 'сломанная нога' },
+          { en: 'bruise', ru: 'синяк' },
+          { en: 'burn', ru: 'ожог' },
+          { en: 'cut', ru: 'порез' },
+          { en: 'mosquito bite', ru: 'укус комара' },
+        ]
+      },
+      the_body: {
+        name: 'The body',
+        emoji: '🫀',
+        words: [
+          { en: 'blood', ru: 'кровь' },
+          { en: 'bones', ru: 'кости' },
+          { en: 'brain', ru: 'мозг' },
+          { en: 'heart', ru: 'сердце' },
+          { en: 'muscles', ru: 'мышцы' },
+        ]
+      },
+      places_to_live: {
+        name: 'Places to live',
+        emoji: '🏠',
+        words: [
+          { en: 'block of flats', ru: 'многоэтажный дом' },
+          { en: 'flat', ru: 'квартира' },
+          { en: 'cottage', ru: 'коттедж' },
+          { en: 'detached house', ru: 'отдельный дом' },
+          { en: 'semi-detached house', ru: 'дом на две семьи' },
+          { en: 'terraced house', ru: 'дом ряда застройки' },
+          { en: 'in a city', ru: 'в городе' },
+          { en: 'in the country', ru: 'в сельской местности' },
+          { en: 'in a town', ru: 'в небольшом городе' },
+          { en: 'in a village', ru: 'в деревне' },
+          { en: 'on an island', ru: 'на острове' },
+          { en: 'attic', ru: 'чердак' },
+          { en: 'balcony', ru: 'балкон' },
+          { en: 'basement', ru: 'подвал' },
+          { en: 'lift', ru: 'лифт' },
+          { en: 'stairs', ru: 'лестница' },
+          { en: 'ground floor', ru: 'первый этаж' },
+          { en: 'first floor', ru: 'второй этаж' },
+          { en: 'top floor', ru: 'верхний этаж' },
         ]
       }
     };
@@ -1057,16 +1567,25 @@
     // App State
     let state = {
       screen: 'setup',
+      level: 'easy',
+      roundSize: 12,
       selectedTheme: null,
       selectedCustomSet: null,
       words: [],
       currentIndex: 0,
       score: 0,
       streak: 0,
-      totalQuestions: 20,
+      totalQuestions: 12,
       answered: false,
-      autoNextTimeout: null
+      autoNextTimeout: null,
+      currentCorrectAnswer: null,
+      currentCorrectRu: null
     };
+
+    // Get current themes based on level
+    function getCurrentThemes() {
+      return state.level === 'easy' ? THEMES_EASY : THEMES_HARD;
+    }
 
     // DOM Elements
     const screens = {
@@ -1102,7 +1621,12 @@
       statBest: document.getElementById('stat-best'),
       btnReplay: document.getElementById('btn-replay'),
       btnHome: document.getElementById('btn-home'),
-      confettiContainer: document.getElementById('confetti-container')
+      confettiContainer: document.getElementById('confetti-container'),
+      correctOverlay: document.getElementById('correct-overlay'),
+      overlayWord: document.getElementById('overlay-word'),
+      overlayTranslation: document.getElementById('overlay-translation'),
+      overlaySpeakBtn: document.getElementById('overlay-speak-btn'),
+      overlayContinue: document.getElementById('overlay-continue')
     };
 
     // LocalStorage
@@ -1184,8 +1708,12 @@
 
     // Render themes
     function renderThemes() {
+      const themes = getCurrentThemes();
       elements.themeGrid.innerHTML = '';
-      for (const [key, theme] of Object.entries(THEMES)) {
+      state.selectedTheme = null;
+      updateStartButton();
+      
+      for (const [key, theme] of Object.entries(themes)) {
         const btn = document.createElement('button');
         btn.className = 'theme-btn';
         btn.dataset.theme = key;
@@ -1273,21 +1801,39 @@
 
     // Start game
     function startGame() {
-      // Get words
+      const themes = getCurrentThemes();
+      
+      // Get source words
+      let sourceWords;
       if (state.selectedTheme) {
-        state.words = shuffle(THEMES[state.selectedTheme].words);
+        sourceWords = themes[state.selectedTheme].words;
       } else {
-        state.words = shuffle(parseWords(elements.customWords.value));
+        sourceWords = parseWords(elements.customWords.value);
       }
       
-      if (state.words.length < 4) {
+      if (sourceWords.length < 4) {
         alert('Нужно минимум 4 слова для игры!');
         return;
       }
       
-      // Limit to totalQuestions
-      state.words = state.words.slice(0, state.totalQuestions);
-      state.totalQuestions = state.words.length;
+      // Generate words array with repetition if needed
+      state.totalQuestions = state.roundSize;
+      state.sourceWords = sourceWords; // keep original for generating wrong answers
+      state.words = [];
+      
+      // Fill words array to match roundSize, repeating if necessary
+      let shuffled = shuffle([...sourceWords]);
+      let idx = 0;
+      for (let i = 0; i < state.totalQuestions; i++) {
+        if (idx >= shuffled.length) {
+          // Reshuffle and restart
+          shuffled = shuffle([...sourceWords]);
+          idx = 0;
+        }
+        state.words.push(shuffled[idx]);
+        idx++;
+      }
+      
       state.currentIndex = 0;
       state.score = 0;
       state.streak = 0;
@@ -1313,6 +1859,22 @@
       setTimeout(() => bonus.remove(), 1000);
     }
 
+    // Show correct answer overlay
+    function showCorrectOverlay(en, ru) {
+      state.currentCorrectAnswer = en;
+      state.currentCorrectRu = ru;
+      elements.overlayWord.textContent = en;
+      elements.overlayTranslation.textContent = ru;
+      elements.correctOverlay.classList.add('visible');
+      speak(en);
+    }
+
+    // Hide correct answer overlay
+    function hideCorrectOverlay() {
+      elements.correctOverlay.classList.remove('visible');
+      nextQuestion();
+    }
+
     // Render question
     function renderQuestion() {
       const word = state.words[state.currentIndex];
@@ -1329,8 +1891,8 @@
       const correctAnswer = word.en;
       let answers = [correctAnswer];
       
-      // Get 3 wrong answers from other words
-      const otherWords = state.words.filter((_, i) => i !== state.currentIndex);
+      // Get 3 wrong answers from source words (not state.words which may have repeats)
+      const otherWords = state.sourceWords.filter(w => w.en !== correctAnswer);
       const shuffledOthers = shuffle(otherWords);
       
       for (let i = 0; i < 3 && i < shuffledOthers.length; i++) {
@@ -1339,7 +1901,8 @@
       
       // If not enough words, add from all themes
       if (answers.length < 4) {
-        const allWords = Object.values(THEMES).flatMap(t => t.words);
+        const themes = getCurrentThemes();
+        const allWords = Object.values(themes).flatMap(t => t.words);
         const filteredAll = allWords.filter(w => !answers.includes(w.en));
         const shuffledAll = shuffle(filteredAll);
         for (let i = 0; answers.length < 4 && i < shuffledAll.length; i++) {
@@ -1361,13 +1924,13 @@
             <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
           </button>
         `;
-        btn.onclick = () => selectAnswer(btn, answer, correctAnswer);
+        btn.onclick = () => selectAnswer(btn, answer, correctAnswer, word.ru);
         elements.answersGrid.appendChild(btn);
       }
     }
 
     // Select answer
-    function selectAnswer(btn, answer, correctAnswer) {
+    function selectAnswer(btn, answer, correctAnswer, correctRu) {
       if (state.answered) return;
       state.answered = true;
       
@@ -1401,16 +1964,23 @@
         }
       });
       
-      // Speak correct answer
-      speak(correctAnswer);
-      
-      // Show next button
-      elements.btnNext.classList.add('visible');
-      
-      // Auto-advance after delay
-      state.autoNextTimeout = setTimeout(() => {
-        nextQuestion();
-      }, 800);
+      if (isCorrect) {
+        // Speak correct answer
+        speak(correctAnswer);
+        
+        // Show next button
+        elements.btnNext.classList.add('visible');
+        
+        // Auto-advance after delay
+        state.autoNextTimeout = setTimeout(() => {
+          nextQuestion();
+        }, 800);
+      } else {
+        // Show correct answer overlay for wrong answers
+        setTimeout(() => {
+          showCorrectOverlay(correctAnswer, correctRu);
+        }, 500);
+      }
     }
 
     // Next question
@@ -1520,6 +2090,33 @@
       clearTimeout(state.autoNextTimeout);
       showScreen('setup');
     };
+
+    // Overlay events
+    elements.overlayContinue.onclick = hideCorrectOverlay;
+    elements.overlaySpeakBtn.onclick = () => {
+      if (state.currentCorrectAnswer) {
+        speak(state.currentCorrectAnswer);
+      }
+    };
+
+    // Level buttons
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.level = btn.dataset.level;
+        renderThemes();
+      };
+    });
+
+    // Round buttons
+    document.querySelectorAll('.round-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.round-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.roundSize = parseInt(btn.dataset.round);
+      };
+    });
 
     // Color theme switching
     function setColorTheme(theme) {

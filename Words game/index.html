@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Words Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f0f4ff;
+      --card: #ffffff;
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --success: #00b894;
+      --success-light: #55efc4;
+      --error: #ff7675;
+      --error-dark: #d63031;
+      --text: #2d3436;
+      --text-muted: #636e72;
+      --shadow: 0 8px 32px rgba(108, 92, 231, 0.15);
+      --shadow-lg: 0 16px 48px rgba(108, 92, 231, 0.2);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    /* Color themes */
+    [data-theme="ocean"] {
+      --bg: #e8f4f8;
+      --primary: #0984e3;
+      --primary-light: #74b9ff;
+      --success: #00cec9;
+      --success-light: #81ecec;
+    }
+
+    [data-theme="candy"] {
+      --bg: #ffeef8;
+      --primary: #e84393;
+      --primary-light: #fd79a8;
+      --success: #00b894;
+      --success-light: #55efc4;
+    }
+
+    [data-theme="forest"] {
+      --bg: #e8f5e9;
+      --primary: #27ae60;
+      --primary-light: #58d68d;
+      --success: #16a085;
+      --success-light: #48c9b0;
+    }
+
+    [data-theme="sunset"] {
+      --bg: #fff5e6;
+      --primary: #e17055;
+      --primary-light: #fab1a0;
+      --success: #fdcb6e;
+      --success-light: #ffeaa7;
+    }
+
+    [data-theme="night"] {
+      --bg: #1a1a2e;
+      --card: #16213e;
+      --primary: #e94560;
+      --primary-light: #ff6b8a;
+      --success: #4ecca3;
+      --success-light: #7ee8c7;
+      --text: #eaeaea;
+      --text-muted: #a0a0a0;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    [data-theme="night"] body {
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(78, 204, 163, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(255, 107, 138, 0.05) 0%, transparent 50%);
+    }
+
+    [data-theme="night"] .stats-row,
+    [data-theme="night"] .question-word {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    [data-theme="night"] .theme-btn,
+    [data-theme="night"] .answer-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="night"] .custom-input,
+    [data-theme="night"] .save-name {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    [data-theme="night"] .saved-set-chip {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(0, 184, 148, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(255, 118, 117, 0.05) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--success), var(--primary-light));
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    /* Theme switcher */
+    .theme-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.15);
+    }
+
+    .theme-dot.active {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .theme-dot[data-color="default"] { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+    .theme-dot[data-color="ocean"] { background: linear-gradient(135deg, #0984e3, #74b9ff); }
+    .theme-dot[data-color="candy"] { background: linear-gradient(135deg, #e84393, #fd79a8); }
+    .theme-dot[data-color="forest"] { background: linear-gradient(135deg, #27ae60, #58d68d); }
+    .theme-dot[data-color="sunset"] { background: linear-gradient(135deg, #e17055, #fab1a0); }
+    .theme-dot[data-color="night"] { background: linear-gradient(135deg, #1a1a2e, #e94560); }
+
+    /* Setup Screen */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .theme-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .theme-grid::-webkit-scrollbar-track {
+      background: #f0f4ff;
+      border-radius: 3px;
+    }
+
+    .theme-grid::-webkit-scrollbar-thumb {
+      background: var(--primary-light);
+      border-radius: 3px;
+    }
+
+    .theme-btn {
+      padding: 8px 4px;
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.15);
+    }
+
+    .theme-btn.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #ede9ff 0%, #e4e0ff 100%);
+    }
+
+    .theme-btn .emoji {
+      font-size: 1.4rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #dfe6e9, transparent);
+    }
+
+    .custom-input {
+      width: 100%;
+      min-height: 80px;
+      padding: 12px;
+      border: 2px solid #dfe6e9;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .custom-input::placeholder {
+      color: #b2bec3;
+    }
+
+    .save-set-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .save-name {
+      flex: 1;
+      padding: 10px 12px;
+      border: 2px solid #dfe6e9;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .save-name:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-save {
+      padding: 10px 16px;
+      background: var(--primary-light);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-save:hover {
+      background: var(--primary);
+    }
+
+    .saved-sets {
+      margin-top: 10px;
+    }
+
+    .saved-sets-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .saved-set-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .saved-set-chip {
+      padding: 8px 14px;
+      background: #f0f4ff;
+      border: 2px solid transparent;
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-set-chip:hover {
+      border-color: var(--primary-light);
+    }
+
+    .saved-set-chip.selected {
+      background: var(--primary);
+      color: white;
+    }
+
+    .saved-set-chip .delete {
+      opacity: 0.6;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .saved-set-chip .delete:hover {
+      opacity: 1;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, #5f4dd0 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.4);
+    }
+
+    .btn-start:disabled {
+      background: #dfe6e9;
+      color: #b2bec3;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Quiz Screen */
+    .progress-bar {
+      height: 8px;
+      background: #f0f4ff;
+      border-radius: 100px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 100px;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .question-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .score-display {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-indicator {
+      display: flex;
+      gap: 4px;
+    }
+
+    .streak-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #dfe6e9;
+      transition: all 0.3s ease;
+    }
+
+    .streak-dot.active {
+      background: var(--success);
+      transform: scale(1.2);
+    }
+
+    .streak-bonus {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      animation: bonus-pop 1s ease forwards;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    @keyframes bonus-pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      30% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+      100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+    }
+
+    .question-word {
+      text-align: center;
+      padding: 20px 16px;
+      background: linear-gradient(135deg, #f8f9ff 0%, #ede9ff 100%);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .question-word h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .answers-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .answer-btn {
+      padding: 12px 14px;
+      background: white;
+      border: 2px solid #e8ecf0;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8f9ff;
+      transform: scale(1.02);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-btn.correct {
+      border-color: var(--success);
+      background: linear-gradient(135deg, #e8fff7 0%, #d0fae8 100%);
+      animation: pulse-success 0.3s ease;
+    }
+
+    .answer-btn.wrong {
+      border-color: var(--error);
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes pulse-success {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .speak-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      background: var(--primary-light);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .speak-btn:hover {
+      background: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .speak-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+    }
+
+    .answer-text {
+      flex: 1;
+      text-align: left;
+    }
+
+    .btn-next {
+      padding: 12px;
+      background: linear-gradient(135deg, var(--success) 0%, #00a381 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .btn-next.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+    }
+
+    .quiz-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-exit {
+      padding: 12px 16px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 2px solid #dfe6e9;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-exit:hover {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Result Screen */
+    .result-score {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .result-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    .result-number {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .result-message {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    .gift-section {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .gift-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .gift-emoji {
+      font-size: 2.5rem;
+      animation: gift-bounce 0.6s ease;
+    }
+
+    @keyframes gift-bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 16px;
+      padding: 14px;
+      background: #f8f9ff;
+      border-radius: var(--radius-sm);
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-replay {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, #5f4dd0 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-replay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.4);
+    }
+
+    .btn-home {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 2px solid #dfe6e9;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-home:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--primary);
+      top: -20px;
+      animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      to {
+        top: 110vh;
+        transform: rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen active">
+      <div class="card">
+        <h1>Words Game</h1>
+        <p class="subtitle">Выбери тему или добавь свои слова</p>
+        
+        <div class="theme-switcher" id="theme-switcher">
+          <div class="theme-dot active" data-color="default" title="Фиолетовая"></div>
+          <div class="theme-dot" data-color="ocean" title="Океан"></div>
+          <div class="theme-dot" data-color="candy" title="Конфетная"></div>
+          <div class="theme-dot" data-color="forest" title="Лесная"></div>
+          <div class="theme-dot" data-color="sunset" title="Закат"></div>
+          <div class="theme-dot" data-color="night" title="Ночная"></div>
+        </div>
+        
+        <div class="theme-grid" id="theme-grid"></div>
+        
+        <div class="divider">или свой список</div>
+        
+        <textarea 
+          class="custom-input" 
+          id="custom-words" 
+          placeholder="cat — кошка&#10;dog — собака&#10;house — дом"
+        ></textarea>
+        
+        <div class="save-set-row">
+          <input type="text" class="save-name" id="save-name" placeholder="Название набора">
+          <button class="btn-save" id="btn-save">Сохранить</button>
+        </div>
+        
+        <div class="saved-sets" id="saved-sets-container" style="display: none;">
+          <div class="saved-sets-title">Сохраненные наборы:</div>
+          <div class="saved-set-list" id="saved-set-list"></div>
+        </div>
+        
+        <button class="btn-start" id="btn-start" disabled>Начать игру</button>
+      </div>
+    </div>
+    
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+      <div class="card">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        
+        <div class="quiz-header">
+          <span class="question-counter" id="question-counter">1 / 20</span>
+          <span class="score-display">
+            <span id="score-display">0 очков</span>
+            <span class="streak-indicator">
+              <span class="streak-dot" id="streak-dot-1"></span>
+              <span class="streak-dot" id="streak-dot-2"></span>
+              <span class="streak-dot" id="streak-dot-3"></span>
+            </span>
+          </span>
+        </div>
+        
+        <div class="question-word">
+          <h2 id="question-text">Слово</h2>
+        </div>
+        
+        <div class="answers-grid" id="answers-grid"></div>
+        
+        <div class="quiz-footer">
+          <button class="btn-exit" id="btn-exit">Выйти</button>
+          <button class="btn-next" id="btn-next" style="flex: 1;">Дальше</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+      <div class="card">
+        <div class="result-score">
+          <div class="result-emoji" id="result-emoji">🎉</div>
+          <div class="result-number" id="result-number">0</div>
+          <div class="result-label">очков</div>
+          <div class="result-message" id="result-message">Отлично!</div>
+          <div class="gift-section">
+            <div class="gift-label">Твой подарок:</div>
+            <div class="gift-emoji" id="gift-emoji">⭐</div>
+          </div>
+        </div>
+        
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value" id="stat-played">0</div>
+            <div class="stat-label">игр сыграно</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-best">0</div>
+            <div class="stat-label">лучший результат</div>
+          </div>
+        </div>
+        
+        <button class="btn-replay" id="btn-replay">Сыграть ещё</button>
+        <button class="btn-home" id="btn-home">К настройкам</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <script>
+    // Preset themes (12 themes for 3rd year English learners)
+    const THEMES = {
+      animals: {
+        name: 'Животные',
+        emoji: '🐱',
+        words: [
+          { en: 'cat', ru: 'кошка' }, { en: 'dog', ru: 'собака' }, { en: 'bird', ru: 'птица' },
+          { en: 'fish', ru: 'рыба' }, { en: 'horse', ru: 'лошадь' }, { en: 'cow', ru: 'корова' },
+          { en: 'pig', ru: 'свинья' }, { en: 'sheep', ru: 'овца' }, { en: 'rabbit', ru: 'кролик' },
+          { en: 'mouse', ru: 'мышь' }, { en: 'lion', ru: 'лев' }, { en: 'tiger', ru: 'тигр' },
+          { en: 'elephant', ru: 'слон' }, { en: 'monkey', ru: 'обезьяна' }, { en: 'bear', ru: 'медведь' },
+          { en: 'fox', ru: 'лиса' }, { en: 'wolf', ru: 'волк' }, { en: 'deer', ru: 'олень' },
+          { en: 'frog', ru: 'лягушка' }, { en: 'snake', ru: 'змея' }, { en: 'turtle', ru: 'черепаха' },
+          { en: 'duck', ru: 'утка' }, { en: 'chicken', ru: 'курица' }, { en: 'goat', ru: 'коза' },
+        ]
+      },
+      food: {
+        name: 'Еда',
+        emoji: '🍕',
+        words: [
+          { en: 'apple', ru: 'яблоко' }, { en: 'banana', ru: 'банан' }, { en: 'orange', ru: 'апельсин' },
+          { en: 'bread', ru: 'хлеб' }, { en: 'milk', ru: 'молоко' }, { en: 'cheese', ru: 'сыр' },
+          { en: 'egg', ru: 'яйцо' }, { en: 'meat', ru: 'мясо' }, { en: 'rice', ru: 'рис' },
+          { en: 'soup', ru: 'суп' }, { en: 'cake', ru: 'торт' }, { en: 'candy', ru: 'конфета' },
+          { en: 'ice cream', ru: 'мороженое' }, { en: 'juice', ru: 'сок' }, { en: 'water', ru: 'вода' },
+          { en: 'tea', ru: 'чай' }, { en: 'pizza', ru: 'пицца' }, { en: 'salad', ru: 'салат' },
+          { en: 'potato', ru: 'картошка' }, { en: 'tomato', ru: 'помидор' }, { en: 'carrot', ru: 'морковь' },
+          { en: 'cookie', ru: 'печенье' }, { en: 'butter', ru: 'масло' }, { en: 'sugar', ru: 'сахар' },
+        ]
+      },
+      colors: {
+        name: 'Цвета',
+        emoji: '🎨',
+        words: [
+          { en: 'red', ru: 'красный' }, { en: 'blue', ru: 'синий' }, { en: 'green', ru: 'зелёный' },
+          { en: 'yellow', ru: 'жёлтый' }, { en: 'orange', ru: 'оранжевый' }, { en: 'purple', ru: 'фиолетовый' },
+          { en: 'pink', ru: 'розовый' }, { en: 'brown', ru: 'коричневый' }, { en: 'black', ru: 'чёрный' },
+          { en: 'white', ru: 'белый' }, { en: 'gray', ru: 'серый' }, { en: 'gold', ru: 'золотой' },
+          { en: 'silver', ru: 'серебряный' }, { en: 'light blue', ru: 'голубой' }, { en: 'beige', ru: 'бежевый' },
+          { en: 'bright', ru: 'яркий' }, { en: 'dark', ru: 'тёмный' }, { en: 'light', ru: 'светлый' },
+        ]
+      },
+      family: {
+        name: 'Семья',
+        emoji: '👨‍👩‍👧',
+        words: [
+          { en: 'mother', ru: 'мама' }, { en: 'father', ru: 'папа' }, { en: 'sister', ru: 'сестра' },
+          { en: 'brother', ru: 'брат' }, { en: 'grandmother', ru: 'бабушка' }, { en: 'grandfather', ru: 'дедушка' },
+          { en: 'aunt', ru: 'тётя' }, { en: 'uncle', ru: 'дядя' }, { en: 'cousin', ru: 'кузен' },
+          { en: 'son', ru: 'сын' }, { en: 'daughter', ru: 'дочь' }, { en: 'baby', ru: 'малыш' },
+          { en: 'parents', ru: 'родители' }, { en: 'child', ru: 'ребёнок' }, { en: 'children', ru: 'дети' },
+          { en: 'family', ru: 'семья' }, { en: 'friend', ru: 'друг' }, { en: 'pet', ru: 'питомец' },
+        ]
+      },
+      house: {
+        name: 'Дом',
+        emoji: '🏠',
+        words: [
+          { en: 'house', ru: 'дом' }, { en: 'room', ru: 'комната' }, { en: 'kitchen', ru: 'кухня' },
+          { en: 'bedroom', ru: 'спальня' }, { en: 'bathroom', ru: 'ванная' }, { en: 'door', ru: 'дверь' },
+          { en: 'window', ru: 'окно' }, { en: 'floor', ru: 'пол' }, { en: 'wall', ru: 'стена' },
+          { en: 'roof', ru: 'крыша' }, { en: 'table', ru: 'стол' }, { en: 'chair', ru: 'стул' },
+          { en: 'bed', ru: 'кровать' }, { en: 'sofa', ru: 'диван' }, { en: 'lamp', ru: 'лампа' },
+          { en: 'TV', ru: 'телевизор' }, { en: 'fridge', ru: 'холодильник' }, { en: 'carpet', ru: 'ковёр' },
+          { en: 'mirror', ru: 'зеркало' }, { en: 'clock', ru: 'часы' },
+        ]
+      },
+      school: {
+        name: 'Школа',
+        emoji: '📚',
+        words: [
+          { en: 'school', ru: 'школа' }, { en: 'class', ru: 'класс' }, { en: 'teacher', ru: 'учитель' },
+          { en: 'student', ru: 'ученик' }, { en: 'book', ru: 'книга' }, { en: 'pen', ru: 'ручка' },
+          { en: 'pencil', ru: 'карандаш' }, { en: 'notebook', ru: 'тетрадь' }, { en: 'desk', ru: 'парта' },
+          { en: 'board', ru: 'доска' }, { en: 'homework', ru: 'домашка' }, { en: 'lesson', ru: 'урок' },
+          { en: 'test', ru: 'тест' }, { en: 'break', ru: 'перемена' }, { en: 'bag', ru: 'рюкзак' },
+          { en: 'ruler', ru: 'линейка' }, { en: 'eraser', ru: 'ластик' }, { en: 'map', ru: 'карта' },
+          { en: 'globe', ru: 'глобус' }, { en: 'lunch', ru: 'обед' },
+        ]
+      },
+      weather: {
+        name: 'Погода',
+        emoji: '🌤️',
+        words: [
+          { en: 'sun', ru: 'солнце' }, { en: 'rain', ru: 'дождь' }, { en: 'snow', ru: 'снег' },
+          { en: 'wind', ru: 'ветер' }, { en: 'cloud', ru: 'облако' }, { en: 'storm', ru: 'шторм' },
+          { en: 'fog', ru: 'туман' }, { en: 'rainbow', ru: 'радуга' }, { en: 'thunder', ru: 'гром' },
+          { en: 'hot', ru: 'жарко' }, { en: 'cold', ru: 'холодно' }, { en: 'warm', ru: 'тепло' },
+          { en: 'sunny', ru: 'солнечно' }, { en: 'rainy', ru: 'дождливо' }, { en: 'cloudy', ru: 'облачно' },
+          { en: 'windy', ru: 'ветрено' }, { en: 'snowy', ru: 'снежно' }, { en: 'weather', ru: 'погода' },
+          { en: 'sky', ru: 'небо' }, { en: 'temperature', ru: 'температура' },
+        ]
+      },
+      clothes: {
+        name: 'Одежда',
+        emoji: '👕',
+        words: [
+          { en: 'shirt', ru: 'рубашка' }, { en: 'pants', ru: 'брюки' }, { en: 'dress', ru: 'платье' },
+          { en: 'skirt', ru: 'юбка' }, { en: 'jacket', ru: 'куртка' }, { en: 'coat', ru: 'пальто' },
+          { en: 'sweater', ru: 'свитер' }, { en: 'jeans', ru: 'джинсы' }, { en: 'shorts', ru: 'шорты' },
+          { en: 'shoes', ru: 'туфли' }, { en: 'boots', ru: 'ботинки' }, { en: 'sneakers', ru: 'кроссовки' },
+          { en: 'socks', ru: 'носки' }, { en: 'hat', ru: 'шапка' }, { en: 'cap', ru: 'кепка' },
+          { en: 'scarf', ru: 'шарф' }, { en: 'gloves', ru: 'перчатки' }, { en: 'belt', ru: 'ремень' },
+          { en: 'tie', ru: 'галстук' }, { en: 'T-shirt', ru: 'футболка' },
+        ]
+      },
+      body: {
+        name: 'Тело',
+        emoji: '🖐️',
+        words: [
+          { en: 'head', ru: 'голова' }, { en: 'face', ru: 'лицо' }, { en: 'eye', ru: 'глаз' },
+          { en: 'ear', ru: 'ухо' }, { en: 'nose', ru: 'нос' }, { en: 'mouth', ru: 'рот' },
+          { en: 'tooth', ru: 'зуб' }, { en: 'hair', ru: 'волосы' }, { en: 'neck', ru: 'шея' },
+          { en: 'shoulder', ru: 'плечо' }, { en: 'arm', ru: 'рука' }, { en: 'hand', ru: 'кисть' },
+          { en: 'finger', ru: 'палец' }, { en: 'leg', ru: 'нога' }, { en: 'knee', ru: 'колено' },
+          { en: 'foot', ru: 'ступня' }, { en: 'back', ru: 'спина' }, { en: 'stomach', ru: 'живот' },
+          { en: 'heart', ru: 'сердце' }, { en: 'skin', ru: 'кожа' },
+        ]
+      },
+      nature: {
+        name: 'Природа',
+        emoji: '🌳',
+        words: [
+          { en: 'tree', ru: 'дерево' }, { en: 'flower', ru: 'цветок' }, { en: 'grass', ru: 'трава' },
+          { en: 'forest', ru: 'лес' }, { en: 'river', ru: 'река' }, { en: 'lake', ru: 'озеро' },
+          { en: 'sea', ru: 'море' }, { en: 'ocean', ru: 'океан' }, { en: 'mountain', ru: 'гора' },
+          { en: 'hill', ru: 'холм' }, { en: 'beach', ru: 'пляж' }, { en: 'island', ru: 'остров' },
+          { en: 'leaf', ru: 'лист' }, { en: 'stone', ru: 'камень' }, { en: 'sand', ru: 'песок' },
+          { en: 'moon', ru: 'луна' }, { en: 'star', ru: 'звезда' }, { en: 'earth', ru: 'земля' },
+          { en: 'field', ru: 'поле' }, { en: 'garden', ru: 'сад' },
+        ]
+      },
+      transport: {
+        name: 'Транспорт',
+        emoji: '🚗',
+        words: [
+          { en: 'car', ru: 'машина' }, { en: 'bus', ru: 'автобус' }, { en: 'train', ru: 'поезд' },
+          { en: 'plane', ru: 'самолёт' }, { en: 'ship', ru: 'корабль' }, { en: 'boat', ru: 'лодка' },
+          { en: 'bicycle', ru: 'велосипед' }, { en: 'motorcycle', ru: 'мотоцикл' }, { en: 'taxi', ru: 'такси' },
+          { en: 'truck', ru: 'грузовик' }, { en: 'helicopter', ru: 'вертолёт' }, { en: 'subway', ru: 'метро' },
+          { en: 'tram', ru: 'трамвай' }, { en: 'scooter', ru: 'самокат' }, { en: 'wheel', ru: 'колесо' },
+          { en: 'road', ru: 'дорога' }, { en: 'street', ru: 'улица' }, { en: 'bridge', ru: 'мост' },
+          { en: 'ticket', ru: 'билет' }, { en: 'driver', ru: 'водитель' },
+        ]
+      },
+      verbs: {
+        name: 'Действия',
+        emoji: '🏃',
+        words: [
+          { en: 'run', ru: 'бегать' }, { en: 'walk', ru: 'ходить' }, { en: 'jump', ru: 'прыгать' },
+          { en: 'swim', ru: 'плавать' }, { en: 'fly', ru: 'летать' }, { en: 'read', ru: 'читать' },
+          { en: 'write', ru: 'писать' }, { en: 'draw', ru: 'рисовать' }, { en: 'sing', ru: 'петь' },
+          { en: 'dance', ru: 'танцевать' }, { en: 'play', ru: 'играть' }, { en: 'eat', ru: 'есть' },
+          { en: 'drink', ru: 'пить' }, { en: 'sleep', ru: 'спать' }, { en: 'wake up', ru: 'просыпаться' },
+          { en: 'open', ru: 'открывать' }, { en: 'close', ru: 'закрывать' }, { en: 'give', ru: 'давать' },
+          { en: 'take', ru: 'брать' }, { en: 'help', ru: 'помогать' },
+        ]
+      }
+    };
+
+    // Gift emojis
+    const GIFTS = ['⭐', '🐱', '❤️', '🦊', '🌟', '🐶', '🦋'];
+
+    // App State
+    let state = {
+      screen: 'setup',
+      selectedTheme: null,
+      selectedCustomSet: null,
+      words: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      totalQuestions: 20,
+      answered: false,
+      autoNextTimeout: null
+    };
+
+    // DOM Elements
+    const screens = {
+      setup: document.getElementById('setup-screen'),
+      quiz: document.getElementById('quiz-screen'),
+      result: document.getElementById('result-screen')
+    };
+
+    const elements = {
+      themeGrid: document.getElementById('theme-grid'),
+      customWords: document.getElementById('custom-words'),
+      saveName: document.getElementById('save-name'),
+      btnSave: document.getElementById('btn-save'),
+      savedSetsContainer: document.getElementById('saved-sets-container'),
+      savedSetList: document.getElementById('saved-set-list'),
+      btnStart: document.getElementById('btn-start'),
+      progressFill: document.getElementById('progress-fill'),
+      questionCounter: document.getElementById('question-counter'),
+      scoreDisplay: document.getElementById('score-display'),
+      questionText: document.getElementById('question-text'),
+      answersGrid: document.getElementById('answers-grid'),
+      btnNext: document.getElementById('btn-next'),
+      streakDots: [
+        document.getElementById('streak-dot-1'),
+        document.getElementById('streak-dot-2'),
+        document.getElementById('streak-dot-3')
+      ],
+      resultEmoji: document.getElementById('result-emoji'),
+      resultNumber: document.getElementById('result-number'),
+      resultMessage: document.getElementById('result-message'),
+      giftEmoji: document.getElementById('gift-emoji'),
+      statPlayed: document.getElementById('stat-played'),
+      statBest: document.getElementById('stat-best'),
+      btnReplay: document.getElementById('btn-replay'),
+      btnHome: document.getElementById('btn-home'),
+      confettiContainer: document.getElementById('confetti-container')
+    };
+
+    // LocalStorage
+    function getCustomSets() {
+      return JSON.parse(localStorage.getItem('wordGame_customSets') || '{}');
+    }
+
+    function saveCustomSet(name, words) {
+      const sets = getCustomSets();
+      sets[name] = words;
+      localStorage.setItem('wordGame_customSets', JSON.stringify(sets));
+    }
+
+    function deleteCustomSet(name) {
+      const sets = getCustomSets();
+      delete sets[name];
+      localStorage.setItem('wordGame_customSets', JSON.stringify(sets));
+    }
+
+    function getStats() {
+      return JSON.parse(localStorage.getItem('wordGame_stats') || '{"played":0,"totalCorrect":0,"bestScore":0}');
+    }
+
+    function updateStats(score, total) {
+      const stats = getStats();
+      stats.played++;
+      stats.totalCorrect += score;
+      if (score > stats.bestScore) {
+        stats.bestScore = score;
+      }
+      localStorage.setItem('wordGame_stats', JSON.stringify(stats));
+      return stats;
+    }
+
+    // Parse custom words
+    function parseWords(text) {
+      const lines = text.trim().split('\n');
+      const words = [];
+      for (const line of lines) {
+        const parts = line.split(/\s*[—–-]\s*/);
+        if (parts.length >= 2) {
+          const en = parts[0].trim();
+          const ru = parts[1].trim();
+          if (en && ru) {
+            words.push({ en, ru });
+          }
+        }
+      }
+      return words;
+    }
+
+    // Shuffle array
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Speak word
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Switch screen
+    function showScreen(screenName) {
+      state.screen = screenName;
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[screenName].classList.add('active');
+    }
+
+    // Render themes
+    function renderThemes() {
+      elements.themeGrid.innerHTML = '';
+      for (const [key, theme] of Object.entries(THEMES)) {
+        const btn = document.createElement('button');
+        btn.className = 'theme-btn';
+        btn.dataset.theme = key;
+        btn.innerHTML = `<span class="emoji">${theme.emoji}</span><span>${theme.name}</span>`;
+        btn.onclick = () => selectTheme(key);
+        elements.themeGrid.appendChild(btn);
+      }
+    }
+
+    // Select theme
+    function selectTheme(key) {
+      state.selectedTheme = key;
+      state.selectedCustomSet = null;
+      elements.customWords.value = '';
+      
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.theme === key);
+      });
+      document.querySelectorAll('.saved-set-chip').forEach(chip => {
+        chip.classList.remove('selected');
+      });
+      
+      updateStartButton();
+    }
+
+    // Render saved sets
+    function renderSavedSets() {
+      const sets = getCustomSets();
+      const keys = Object.keys(sets);
+      
+      if (keys.length === 0) {
+        elements.savedSetsContainer.style.display = 'none';
+        return;
+      }
+      
+      elements.savedSetsContainer.style.display = 'block';
+      elements.savedSetList.innerHTML = '';
+      
+      for (const name of keys) {
+        const chip = document.createElement('button');
+        chip.className = 'saved-set-chip';
+        chip.innerHTML = `<span>${name}</span><span class="delete" data-name="${name}">×</span>`;
+        
+        chip.onclick = (e) => {
+          if (e.target.classList.contains('delete')) {
+            deleteCustomSet(e.target.dataset.name);
+            renderSavedSets();
+            if (state.selectedCustomSet === e.target.dataset.name) {
+              state.selectedCustomSet = null;
+              elements.customWords.value = '';
+              updateStartButton();
+            }
+            return;
+          }
+          selectCustomSet(name, sets[name]);
+        };
+        
+        elements.savedSetList.appendChild(chip);
+      }
+    }
+
+    // Select custom set
+    function selectCustomSet(name, words) {
+      state.selectedTheme = null;
+      state.selectedCustomSet = name;
+      
+      const text = words.map(w => `${w.en} — ${w.ru}`).join('\n');
+      elements.customWords.value = text;
+      
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('selected'));
+      document.querySelectorAll('.saved-set-chip').forEach(chip => {
+        const chipName = chip.querySelector('span:first-child').textContent;
+        chip.classList.toggle('selected', chipName === name);
+      });
+      
+      updateStartButton();
+    }
+
+    // Update start button
+    function updateStartButton() {
+      const hasTheme = state.selectedTheme !== null;
+      const hasCustom = elements.customWords.value.trim().length > 0;
+      elements.btnStart.disabled = !hasTheme && !hasCustom;
+    }
+
+    // Start game
+    function startGame() {
+      // Get words
+      if (state.selectedTheme) {
+        state.words = shuffle(THEMES[state.selectedTheme].words);
+      } else {
+        state.words = shuffle(parseWords(elements.customWords.value));
+      }
+      
+      if (state.words.length < 4) {
+        alert('Нужно минимум 4 слова для игры!');
+        return;
+      }
+      
+      // Limit to totalQuestions
+      state.words = state.words.slice(0, state.totalQuestions);
+      state.totalQuestions = state.words.length;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.answered = false;
+      
+      showScreen('quiz');
+      renderQuestion();
+    }
+
+    // Update streak dots
+    function updateStreakDots() {
+      elements.streakDots.forEach((dot, i) => {
+        dot.classList.toggle('active', i < (state.streak % 3) || (state.streak > 0 && state.streak % 3 === 0 && i < 3));
+      });
+    }
+
+    // Show streak bonus animation
+    function showStreakBonus() {
+      const bonus = document.createElement('div');
+      bonus.className = 'streak-bonus';
+      bonus.textContent = '🎈 +1';
+      document.body.appendChild(bonus);
+      setTimeout(() => bonus.remove(), 1000);
+    }
+
+    // Render question
+    function renderQuestion() {
+      const word = state.words[state.currentIndex];
+      const progress = ((state.currentIndex) / state.totalQuestions) * 100;
+      
+      elements.progressFill.style.width = `${progress}%`;
+      elements.questionCounter.textContent = `${state.currentIndex + 1} / ${state.totalQuestions}`;
+      elements.scoreDisplay.textContent = `${state.score} очков`;
+      elements.questionText.textContent = word.ru;
+      elements.btnNext.classList.remove('visible');
+      updateStreakDots();
+      
+      // Generate answers
+      const correctAnswer = word.en;
+      let answers = [correctAnswer];
+      
+      // Get 3 wrong answers from other words
+      const otherWords = state.words.filter((_, i) => i !== state.currentIndex);
+      const shuffledOthers = shuffle(otherWords);
+      
+      for (let i = 0; i < 3 && i < shuffledOthers.length; i++) {
+        answers.push(shuffledOthers[i].en);
+      }
+      
+      // If not enough words, add from all themes
+      if (answers.length < 4) {
+        const allWords = Object.values(THEMES).flatMap(t => t.words);
+        const filteredAll = allWords.filter(w => !answers.includes(w.en));
+        const shuffledAll = shuffle(filteredAll);
+        for (let i = 0; answers.length < 4 && i < shuffledAll.length; i++) {
+          answers.push(shuffledAll[i].en);
+        }
+      }
+      
+      answers = shuffle(answers);
+      
+      // Render answer buttons
+      elements.answersGrid.innerHTML = '';
+      
+      for (const answer of answers) {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = `
+          <span class="answer-text">${answer}</span>
+          <button class="speak-btn" onclick="event.stopPropagation(); speak('${answer.replace(/'/g, "\\'")}')">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          </button>
+        `;
+        btn.onclick = () => selectAnswer(btn, answer, correctAnswer);
+        elements.answersGrid.appendChild(btn);
+      }
+    }
+
+    // Select answer
+    function selectAnswer(btn, answer, correctAnswer) {
+      if (state.answered) return;
+      state.answered = true;
+      
+      const isCorrect = answer === correctAnswer;
+      if (isCorrect) {
+        // +1 за правильный ответ
+        state.score++;
+        state.streak++;
+        
+        // +1 бонус за 3 подряд
+        if (state.streak % 3 === 0) {
+          state.score++;
+          showStreakBonus();
+        }
+        
+        elements.scoreDisplay.textContent = `${state.score} очков`;
+        updateStreakDots();
+      } else {
+        state.streak = 0;
+        updateStreakDots();
+      }
+      
+      // Mark buttons
+      document.querySelectorAll('.answer-btn').forEach(b => {
+        b.disabled = true;
+        const text = b.querySelector('.answer-text').textContent;
+        if (text === correctAnswer) {
+          b.classList.add('correct');
+        } else if (b === btn && !isCorrect) {
+          b.classList.add('wrong');
+        }
+      });
+      
+      // Speak correct answer
+      speak(correctAnswer);
+      
+      // Show next button
+      elements.btnNext.classList.add('visible');
+      
+      // Auto-advance after delay
+      state.autoNextTimeout = setTimeout(() => {
+        nextQuestion();
+      }, 800);
+    }
+
+    // Next question
+    function nextQuestion() {
+      clearTimeout(state.autoNextTimeout);
+      state.answered = false;
+      state.currentIndex++;
+      
+      if (state.currentIndex >= state.totalQuestions) {
+        showResult();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    // Show result
+    function showResult() {
+      const stats = updateStats(state.score, state.totalQuestions);
+      const percent = Math.round((state.score / state.totalQuestions) * 100);
+      
+      let emoji, message;
+      if (percent >= 90) {
+        emoji = '🏆';
+        message = 'Превосходно!';
+      } else if (percent >= 70) {
+        emoji = '🎉';
+        message = 'Отлично!';
+      } else if (percent >= 50) {
+        emoji = '👍';
+        message = 'Хорошо!';
+      } else {
+        emoji = '💪';
+        message = 'Попробуй ещё!';
+      }
+      
+      // Random gift
+      const gift = GIFTS[Math.floor(Math.random() * GIFTS.length)];
+      
+      elements.resultEmoji.textContent = emoji;
+      elements.resultNumber.textContent = state.score;
+      elements.resultMessage.textContent = message;
+      elements.giftEmoji.textContent = gift;
+      elements.statPlayed.textContent = stats.played;
+      elements.statBest.textContent = stats.bestScore;
+      
+      showScreen('result');
+      
+      if (percent >= 50) {
+        launchConfetti();
+      }
+    }
+
+    // Confetti
+    function launchConfetti() {
+      const colors = ['#6c5ce7', '#00b894', '#ff7675', '#fdcb6e', '#74b9ff', '#a29bfe'];
+      const container = elements.confettiContainer;
+      container.innerHTML = '';
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        confetti.style.animationDelay = Math.random() * 0.5 + 's';
+        confetti.style.width = (Math.random() * 8 + 6) + 'px';
+        confetti.style.height = confetti.style.width;
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(confetti);
+        
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+
+    // Event listeners
+    elements.customWords.addEventListener('input', () => {
+      state.selectedTheme = null;
+      state.selectedCustomSet = null;
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('selected'));
+      document.querySelectorAll('.saved-set-chip').forEach(chip => chip.classList.remove('selected'));
+      updateStartButton();
+    });
+
+    elements.btnSave.onclick = () => {
+      const name = elements.saveName.value.trim();
+      const words = parseWords(elements.customWords.value);
+      
+      if (!name) {
+        alert('Введи название набора');
+        return;
+      }
+      if (words.length < 4) {
+        alert('Нужно минимум 4 слова');
+        return;
+      }
+      
+      saveCustomSet(name, words);
+      elements.saveName.value = '';
+      renderSavedSets();
+    };
+
+    elements.btnStart.onclick = startGame;
+    elements.btnNext.onclick = nextQuestion;
+    elements.btnReplay.onclick = startGame;
+    elements.btnHome.onclick = () => showScreen('setup');
+    document.getElementById('btn-exit').onclick = () => {
+      clearTimeout(state.autoNextTimeout);
+      showScreen('setup');
+    };
+
+    // Color theme switching
+    function setColorTheme(theme) {
+      if (theme === 'default') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      localStorage.setItem('wordGame_colorTheme', theme);
+      
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.color === theme);
+      });
+    }
+
+    document.getElementById('theme-switcher').addEventListener('click', (e) => {
+      if (e.target.classList.contains('theme-dot')) {
+        setColorTheme(e.target.dataset.color);
+      }
+    });
+
+    // Daily welcome confetti
+    function checkDailyConfetti() {
+      const lastConfetti = localStorage.getItem('wordGame_lastConfetti');
+      const today = new Date().toDateString();
+      
+      if (lastConfetti !== today) {
+        localStorage.setItem('wordGame_lastConfetti', today);
+        setTimeout(() => launchConfetti(), 300);
+      }
+    }
+
+    // Init
+    const savedColorTheme = localStorage.getItem('wordGame_colorTheme') || 'default';
+    setColorTheme(savedColorTheme);
+    renderThemes();
+    renderSavedSets();
+    checkDailyConfetti();
+  </script>
+</body>
+</html>
